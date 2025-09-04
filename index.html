@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zubi in Space</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom modal overlay for a smooth fade-in */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 1000;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .text-neon-blue {
+            color: #38bdf8;
+        }
+        .bg-neon-blue-light {
+            background-color: #67e8f9;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen p-4 sm:p-8 flex flex-col items-center">
+
+    <!-- Main Content Area -->
+    <div class="w-full max-w-4xl mx-auto space-y-8">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-600 drop-shadow-lg">
+                Zubi in Space
+            </h1>
+            <p class="mt-2 text-lg text-gray-400">
+                Discover your cosmic weight and explore our solar system!
+            </p>
+        </header>
+
+        <!-- Input and Results Section -->
+        <div class="bg-gray-800 p-6 rounded-2xl shadow-xl border border-gray-700">
+            <div class="flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0 sm:space-x-4">
+                <label for="weight" class="text-lg font-medium text-gray-300 whitespace-nowrap">
+                    Your Weight on Earth (in kg)
+                </label>
+                <div class="relative w-full sm:w-auto">
+                    <input type="number" id="weight" placeholder="e.g., 70" class="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                </div>
+            </div>
+            <div id="results" class="mt-6 text-center space-y-2">
+                <p id="massDisplay" class="text-xl font-semibold text-gray-200">
+                    Your Mass: <span class="font-bold text-cyan-400">0 kg</span>
+                </p>
+                <p class="text-sm text-gray-400 italic">
+                    (Your mass is constant everywhere)
+                </p>
+            </div>
+        </div>
+
+        <!-- Speed of Light/Sound Section -->
+        <div class="bg-gray-800 p-6 rounded-2xl shadow-xl border border-gray-700 mt-6 text-center">
+            <h2 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 mb-4">Cosmic Constants</h2>
+            <div class="flex flex-col sm:flex-row justify-around space-y-4 sm:space-y-0 sm:space-x-4">
+                <div class="bg-gray-700 p-4 rounded-lg shadow-inner">
+                    <p class="text-lg font-semibold text-gray-300">Speed of Light:</p>
+                    <p class="text-xl font-bold text-yellow-400">299,792 km/s</p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg shadow-inner">
+                    <p class="text-lg font-semibold text-gray-300">Speed of Sound:</p>
+                    <p class="text-xl font-bold text-green-400">343 m/s</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Planet Grid -->
+        <div id="planetGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 mt-8">
+            <!-- Planet cards will be dynamically inserted here by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Planet Info Modal -->
+    <div id="planetModal" class="modal-overlay">
+        <div class="bg-gray-800 text-white p-8 rounded-2xl shadow-2xl max-w-lg w-11/12 scale-95 opacity-0 transition-all duration-300 ease-in-out transform">
+            <div class="flex justify-between items-start mb-4">
+                <h2 id="modalTitle" class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600"></h2>
+                <button id="closeModal" class="text-gray-400 hover:text-gray-200 text-3xl font-light leading-none">
+                    &times;
+                </button>
+            </div>
+            <div class="space-y-4 text-lg">
+                <p><span class="font-semibold text-gray-300">Gravitational Pull:</span> <span id="modalGravity" class="font-bold text-yellow-400"></span></p>
+                <p><span class="font-semibold text-gray-300">Orbital Period (a year):</span> <span id="modalYear" class="font-bold text-green-400"></span></p>
+                <p><span class="font-semibold text-gray-300">Rotational Period (a day):</span> <span id="modalDay" class="font-bold text-orange-400"></span></p>
+                <p><span class="font-semibold text-gray-300">Average Distance from Earth:</span> <span id="modalDistance" class="font-bold text-cyan-400"></span></p>
+                <p><span class="font-semibold text-gray-300">Light Speed Travel Time:</span> <span id="modalTravelTime" class="font-bold text-red-400"></span></p>
+                <p><span class="font-semibold text-gray-300">Number of Moons:</span> <span id="modalMoonsCount" class="font-bold text-blue-400"></span></p>
+                <p><span class="font-semibold text-gray-300">Moon Names:</span> <span id="modalMoonsNames" class="text-white"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const planetData = [
+                { name: 'Mercury', gravity: 0.38, orbitalPeriod: '88 Earth days', rotationalPeriod: '59 Earth days', distanceLightYears: '0.0000078 light-years', moons: 0, moonsNames: 'None' },
+                { name: 'Venus', gravity: 0.91, orbitalPeriod: '225 Earth days', rotationalPeriod: '243 Earth days', distanceLightYears: '0.0000044 light-years', moons: 0, moonsNames: 'None' },
+                { name: 'Earth', gravity: 1, orbitalPeriod: '365 Earth days', rotationalPeriod: '24 hours', distanceLightYears: '0 light-years', moons: 1, moonsNames: 'The Moon' },
+                { name: 'Mars', gravity: 0.38, orbitalPeriod: '687 Earth days', rotationalPeriod: '25 hours', distanceLightYears: '0.0000043 light-years', moons: 2, moonsNames: 'Phobos, Deimos' },
+                { name: 'Jupiter', gravity: 2.34, orbitalPeriod: '12 Earth years', rotationalPeriod: '10 hours', distanceLightYears: '0.000085 light-years', moons: 95, moonsNames: '95 known moons (e.g., Io, Europa, Ganymede, Callisto)' },
+                { name: 'Saturn', gravity: 1.06, orbitalPeriod: '29 Earth years', rotationalPeriod: '11 hours', distanceLightYears: '0.0001 light-years', moons: 146, moonsNames: '146 known moons (e.g., Titan, Rhea, Iapetus)' },
+                { name: 'Uranus', gravity: 0.92, orbitalPeriod: '84 Earth years', rotationalPeriod: '17 hours', distanceLightYears: '0.0003 light-years', moons: 28, moonsNames: '28 known moons (e.g., Miranda, Ariel, Umbriel)' },
+                { name: 'Neptune', gravity: 1.19, orbitalPeriod: '165 Earth years', rotationalPeriod: '16 hours', distanceLightYears: '0.00046 light-years', moons: 16, moonsNames: '16 known moons (e.g., Triton)' }
+            ];
+
+            const weightInput = document.getElementById('weight');
+            const massDisplay = document.getElementById('massDisplay');
+            const planetGrid = document.getElementById('planetGrid');
+            const modal = document.getElementById('planetModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalGravity = document.getElementById('modalGravity');
+            const modalYear = document.getElementById('modalYear');
+            const modalDay = document.getElementById('modalDay');
+            const modalDistance = document.getElementById('modalDistance');
+            const modalTravelTime = document.getElementById('modalTravelTime');
+            const modalMoonsCount = document.getElementById('modalMoonsCount');
+            const modalMoonsNames = document.getElementById('modalMoonsNames');
+            const closeModalBtn = document.getElementById('closeModal');
+
+            let userMass = 0;
+
+            // Function to calculate weight on a specific planet
+            const calculateWeight = (gravityFactor) => {
+                if (userMass > 0) {
+                    const weight = (userMass * gravityFactor).toFixed(2);
+                    return `${weight} kg`;
+                }
+                return 'N/A';
+            };
+
+            // Event listener for input change
+            weightInput.addEventListener('input', (e) => {
+                const earthWeight = parseFloat(e.target.value);
+                if (earthWeight > 0) {
+                    userMass = earthWeight; // Assume input is mass in kg
+                    massDisplay.innerHTML = `Your Mass: <span class="font-bold text-cyan-400">${userMass.toFixed(2)} kg</span>`;
+                } else {
+                    userMass = 0;
+                    massDisplay.innerHTML = `Your Mass: <span class="font-bold text-cyan-400">0 kg</span>`;
+                }
+                updatePlanetWeights();
+            });
+
+            // Function to update the weights on each planet card
+            const updatePlanetWeights = () => {
+                // Clear existing planet cards
+                planetGrid.innerHTML = '';
+
+                // Generate new planet cards
+                planetData.forEach(planet => {
+                    const weightOnPlanet = calculateWeight(planet.gravity);
+                    const card = document.createElement('div');
+                    card.className = 'planet-card bg-gray-800 p-4 rounded-xl shadow-lg border border-gray-700 flex flex-col items-center cursor-pointer hover:bg-gray-700 transition-all duration-200 transform hover:scale-105';
+                    card.setAttribute('data-planet', planet.name.toLowerCase());
+                    card.innerHTML = `
+                        <h3 class="text-xl font-bold text-gray-100">${planet.name}</h3>
+                        <p class="mt-2 text-md text-gray-400">Weight:</p>
+                        <p class="text-2xl font-semibold text-yellow-400">${weightOnPlanet}</p>
+                    `;
+                    card.addEventListener('click', () => {
+                        showModal(planet);
+                    });
+                    planetGrid.appendChild(card);
+                });
+            };
+
+            // Function to show the modal with planet info
+            const showModal = (planet) => {
+                modalTitle.textContent = planet.name;
+                modalGravity.textContent = `${planet.gravity}g`;
+                modalYear.textContent = planet.orbitalPeriod;
+                modalDay.textContent = planet.rotationalPeriod;
+                modalDistance.textContent = planet.distanceLightYears;
+                modalTravelTime.textContent = planet.distanceLightYears.replace('light-years', 'years');
+                modalMoonsCount.textContent = planet.moons;
+                modalMoonsNames.textContent = planet.moonsNames;
+
+                modal.classList.add('active');
+                modal.querySelector('div').classList.remove('scale-95', 'opacity-0');
+                modal.querySelector('div').classList.add('scale-100', 'opacity-100');
+            };
+
+            // Function to hide the modal
+            const hideModal = () => {
+                modal.querySelector('div').classList.remove('scale-100', 'opacity-100');
+                modal.querySelector('div').classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.remove('active');
+                }, 300); // Wait for transition to finish
+            };
+
+            // Event listeners for closing the modal
+            closeModalBtn.addEventListener('click', hideModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target.id === 'planetModal') {
+                    hideModal();
+                }
+            });
+
+            // Initial call to populate the grid
+            updatePlanetWeights();
+        });
+    </script>
+
+</body>
+</html>
